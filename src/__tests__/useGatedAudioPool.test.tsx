@@ -3,6 +3,7 @@ import * as audio from 'expo-audio'
 import React from 'react'
 
 import { __resetAudioSessionConfiguredForTests } from '../audio/audioSession'
+import { __resetPlayerCreationQueueForTests } from '../audio/playerQueue'
 import { useGatedAudioPool } from '../audio/useGatedAudioPool'
 import { FeedbackPressProvider } from '../FeedbackPressProvider'
 import { useSoundSettings } from '../useSoundSettings'
@@ -13,6 +14,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.useFakeTimers()
   __resetAudioSessionConfiguredForTests()
+  __resetPlayerCreationQueueForTests()
 })
 
 afterEach(() => {
@@ -37,36 +39,56 @@ describe('useGatedAudioPool', () => {
     expect(playersFor()[0].play).toHaveBeenCalledTimes(1)
   })
 
-  it('does not play when sound is disabled', async () => {
+  it('makes no players and plays nothing while sound is disabled', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => <FeedbackPressProvider soundInitialValue={{ enabled: false }}>{children}</FeedbackPressProvider>
-    const { result } = renderHook(() => useGatedAudioPool('sound.wav'), { wrapper })
+    const { result } = renderHook(() => useGatedAudioPool('sound.wav', { poolSize: 8 }), { wrapper })
     await flush()
 
     act(() => result.current())
     await flush()
 
-    expect(playersFor()[0].play).not.toHaveBeenCalled()
+    expect(mockedCreateAudioPlayer).not.toHaveBeenCalled()
   })
 
-  it('still builds the underlying pool while sound starts disabled, so enabling it later plays immediately', async () => {
+  it('makes each pool its first player once sound is turned on, and plays', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => <FeedbackPressProvider soundInitialValue={{ enabled: false }}>{children}</FeedbackPressProvider>
-    renderHook(() => useGatedAudioPool('sound.wav', { poolSize: 2 }), { wrapper })
+    const { result } = renderHook(() => ({ goal: useGatedAudioPool('goal.wav', { poolSize: 8 }), bounce: useGatedAudioPool('bounce.wav'), sound: useSoundSettings() }), { wrapper })
     await flush()
+    expect(mockedCreateAudioPlayer).not.toHaveBeenCalled()
 
+    act(() => result.current.sound.set({ enabled: true }))
+    await flush()
     expect(mockedCreateAudioPlayer).toHaveBeenCalledTimes(2)
+
+    act(() => result.current.goal())
+    await flush()
+    expect(playersFor()[0].play).toHaveBeenCalledTimes(1)
   })
 
-  it('reacts to a live settings change without rebuilding the pool', async () => {
+  it('removes its players when sound is turned off, and plays nothing', async () => {
     const wrapper = ({ children }: { children: React.ReactNode }) => <FeedbackPressProvider>{children}</FeedbackPressProvider>
     const { result } = renderHook(() => ({ play: useGatedAudioPool('sound.wav'), sound: useSoundSettings() }), { wrapper })
     await flush()
-    expect(mockedCreateAudioPlayer).toHaveBeenCalledTimes(4)
+    expect(mockedCreateAudioPlayer).toHaveBeenCalledTimes(1)
+    const [player] = playersFor()
 
     act(() => result.current.sound.set({ enabled: false }))
+    expect(player.remove).toHaveBeenCalledTimes(1)
     act(() => result.current.play())
     await flush()
 
-    expect(playersFor()[0].play).not.toHaveBeenCalled()
-    expect(mockedCreateAudioPlayer).toHaveBeenCalledTimes(4)
+    expect(player.play).not.toHaveBeenCalled()
+    expect(mockedCreateAudioPlayer).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays off with the caller's own enabled: false, whatever the setting", async () => {
+    const wrapper = ({ children }: { children: React.ReactNode }) => <FeedbackPressProvider>{children}</FeedbackPressProvider>
+    const { result } = renderHook(() => useGatedAudioPool('sound.wav', { enabled: false }), { wrapper })
+    await flush()
+
+    act(() => result.current())
+    await flush()
+
+    expect(mockedCreateAudioPlayer).not.toHaveBeenCalled()
   })
 })
