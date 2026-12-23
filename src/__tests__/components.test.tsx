@@ -231,4 +231,28 @@ describe('SegmentedButtons', () => {
     lastProps(MockSegmentedButtons).onValueChange?.('b')
     expect(mockedHaptics.selectionAsync).not.toHaveBeenCalled()
   })
+
+  it('rounds the ends at 19pt by default, so iOS draws the last segment clean', () => {
+    render(<SegmentedButtons value='a' buttons={[]} />, { wrapper: enabled })
+    expect(lastProps(MockSegmentedButtons).theme).toEqual({ roundness: 3.8 })
+  })
+
+  it("keeps that rounding under a caller's theme that doesn't set it", () => {
+    render(<SegmentedButtons value='a' buttons={[]} theme={{ colors: { primary: 'red' } }} />, { wrapper: enabled })
+    expect(lastProps(MockSegmentedButtons).theme).toEqual({ roundness: 3.8, colors: { primary: 'red' } })
+  })
+
+  it("lets a caller's own roundness win", () => {
+    render(<SegmentedButtons value='a' buttons={[]} theme={{ roundness: 2 }} />, { wrapper: enabled })
+    expect(lastProps(MockSegmentedButtons).theme).toEqual({ roundness: 2 })
+  })
+
+  it('hands Paper the same theme object across renders, so it is not merged again each time', () => {
+    const own = { colors: { primary: 'red' } }
+    const { rerender } = render(<SegmentedButtons value='a' buttons={[]} theme={own} />, { wrapper: enabled })
+    const first = lastProps(MockSegmentedButtons).theme
+    rerender(<SegmentedButtons value='b' buttons={[]} theme={own} />)
+    expect(lastProps(MockSegmentedButtons).value).toBe('b')
+    expect(lastProps(MockSegmentedButtons).theme).toBe(first)
+  })
 })

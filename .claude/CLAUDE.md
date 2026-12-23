@@ -14,7 +14,7 @@ Part of the `@rific` package ecosystem. Published at https://www.npmjs.com/packa
 npm run lint         # ESLint check
 npm run fix           # Auto-fix lint issues
 npm run typecheck    # TypeScript type check (tsc --noEmit)
-npm test             # Jest (245 tests)
+npm test             # Jest (249 tests)
 npm run test:watch   # Jest in watch mode
 npm run build        # tsup, outputs CJS + ESM + types to dist/ (two entries: index.ts, audio/index.ts)
 npm run build:watch  # tsup in watch mode
@@ -78,7 +78,8 @@ src/
       Chip.tsx                   - Paper Chip wrapper; plain-RN fallback
       FAB.tsx                    - Paper FAB wrapper, wired on onPress (Paper's FAB has no onPressIn); plain-RN fallback
       IconButton.tsx              - Paper IconButton wrapper; plain-RN fallback
-      SegmentedButtons.tsx        - Paper SegmentedButtons wrapper, wired on onValueChange; plain-RN fallback (single-select only - can't detect Paper's multi-select mode without Paper)
+      SegmentedButtons.tsx        - Paper SegmentedButtons wrapper, wired on onValueChange; plain-RN fallback (single-select only - can't detect Paper's multi-select mode without Paper); hands Paper `SEGMENT_THEME` under the caller's own `theme`
+      segmentTheme.ts             - SEGMENT_THEME ({ roundness: 3.8 }), SegmentedButtons' default theme; see "SegmentedButtons' smeared last segment on iOS" below
       Switch.tsx                  - Paper Switch wrapper, wired on onValueChange; plain-RN fallback is RN's own Switch, unstyled
       TouchableRipple.tsx          - Paper TouchableRipple wrapper; plain-RN fallback Pressable with android_ripple
       fallbackStyles.ts            - fallbackColors + StyleSheet shared by every plain-RN fallback above (functional, not a Material Design reproduction)
@@ -131,7 +132,7 @@ src/
 
 - Framework: Jest + ts-jest (via `@infinitetoken/jest-config/react-native`), jsdom environment
 - Mocks in `src/__mocks__/` for `react-native`, `react-native-paper`, `expo-haptics`, `expo-audio`
-- 245 tests across 19 suites in `src/__tests__/`
+- 249 tests across 19 suites in `src/__tests__/`
 - Coverage clears the fleet's 70%×4 default with real margin - measured 94.97/83.15/92.3/96.63% (statements/branches/functions/lines) as of 2026-08-30; no local `coverageThreshold` override
 
 ## `hitSlop` on icon buttons (2026-10-15)
@@ -167,6 +168,18 @@ ripple would spread to about 57pt (half the box's diagonal). Bounding it means p
 ripple config with a radius, which means re-deriving Paper's themed ripple color here. Growing the Surface
 instead grows a `mode='contained'` button's fill. The wrapper's one cost: a press in the slop band shows no
 ripple (haptics, sound and the callback still fire).
+
+## `SegmentedButtons`' smeared last segment on iOS (2026-12-22, released in 0.15.1)
+
+Jay circled a smudge on the last segment of a picker in TiltTastic: its left border drawn as a thin line across the segment at mid-height. Paper rounds the ends at 5 x the theme's roundness (20pt), and React Native draws the border of a view with uneven corners as a stretched image that needs 2 x the corner plus 1pt of height, 41pt, where a segment is 40.33pt on iOS. The web never shows it.
+
+- **The fix:** the wrapper passes Paper `theme={{ roundness: 3.8 }}` (19pt, which needs 39pt), with the caller's own `theme` spread over it, so a caller's `roundness` wins. CardTastic, `@tastic/shell`, HexFleet and TiltTastic had each found this and pass the same value themselves; nothing here conflicts with that.
+- **It replaces the app theme's own `roundness`** for this one component, since this package never imports Paper and can't read the theme. Nothing of Jay's sets one and uses this component (Lumber sets one, with a control of its own); the README says to pass it.
+- **Never a smaller `density`:** the next one down is 4pt shorter, too short for 19pt corners.
+- `theme` is typed `object`, not a mirror of Paper's theme, and the merge is memoized because Paper merges its theme again for every new object.
+- `@rific/auto-paper`'s `AppearancePicker` and `HarmonyPicker` carry the same value (its own `segmentTheme.ts`): neither package depends on the other.
+
+Tests: `components.test.tsx`'s `SegmentedButtons` block. README: "`SegmentedButtons` on iOS".
 
 ## Code Style
 

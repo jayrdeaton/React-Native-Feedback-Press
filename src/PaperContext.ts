@@ -242,6 +242,9 @@ export type SegmentedButtonsProps = {
   // Overrides the provider's ambient `sound` config for just this instance, e.g. a distinct
   // sound for one particular button, without needing a second provider.
   sound?: SoundConfig
+  // Paper's theme overrides, laid over this wrapper's own default (see segmentTheme.ts), so a
+  // `roundness` given here wins. `object` rather than a mirror of Paper's deep-partial theme type.
+  theme?: object
   value: string | string[]
   [prop: string]: unknown
 }

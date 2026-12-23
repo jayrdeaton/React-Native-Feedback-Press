@@ -130,7 +130,7 @@ All components are drop-in replacements with identical prop types to their origi
 | `FAB` | `onPress` | Paper doesn't expose `onPressIn` |
 | `Checkbox` | `onPress` | Paper doesn't expose `onPressIn` |
 | `Switch` | `onValueChange` | Value-driven, no `onPress`/`onPressIn` |
-| `SegmentedButtons` | `onValueChange` | Value-driven, no `onPress`/`onPressIn` |
+| `SegmentedButtons` | `onValueChange` | Value-driven, no `onPress`/`onPressIn`. Ends rounded at 19pt, see [below](#segmentedbuttons-on-ios) |
 
 `Card` re-exports its subcomponents: `Card.Content`, `Card.Title`, `Card.Actions`, `Card.Cover`.
 
@@ -148,6 +148,18 @@ This package's `IconButton`, `AppbarAction` and `AppbarBackAction` make it work.
 With `hitSlop` set, the Paper button is wrapped in an invisible `Pressable` that owns the slop. The wrapper takes the button's placement styles (position, offsets, margins, flex, `alignSelf`, `zIndex`, `display`, `transform`) and Paper's own 6pt margin, so it sits exactly where the button did and layout doesn't change. A press inside the button still goes to Paper (with its ripple). A press in the slop band goes to the wrapper, which runs the same haptics, sound and callbacks but shows no ripple. The wrapper is hidden from screen readers and keyboard focus, and it's disabled whenever the button is disabled or has no handler. Without `hitSlop`, nothing is wrapped. Placement styles must be plain values, since the wrapper isn't an Animated component.
 
 The other Paper wrappers (`Button`, `Chip`, `FAB`, `TouchableRipple`, `Checkbox`) don't clip, so Paper's own `hitSlop` already works on them. As with any `hitSlop`, the slop also stops at any ancestor with `overflow: 'hidden'`.
+
+### `SegmentedButtons` on iOS
+
+On plain `react-native-paper`, the last segment often has a thin line smeared across it on iOS, at mid-height. Paper rounds the ends at 5 x the theme's `roundness` (20pt by default), and React Native needs 41pt of height to draw a border with corners that size, but a segment comes out at 40.33pt.
+
+This package's `SegmentedButtons` passes Paper a default `theme` of `{ roundness: 3.8 }`: a 19pt corner fits, and the ends still look fully round. Your own `theme` is laid over it, so set `roundness` there for a different corner. The default is used in place of your app theme's `roundness`, so pass that too if you've changed it:
+
+```tsx
+<SegmentedButtons value={value} onValueChange={setValue} buttons={buttons} theme={{ roundness: 2 }} />
+```
+
+Keep the regular `density`: the smaller ones make a segment too short for 19pt corners, and the line comes back.
 
 ### Native wrappers
 
