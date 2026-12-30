@@ -14,7 +14,7 @@ Part of the `@rific` package ecosystem. Published at https://www.npmjs.com/packa
 npm run lint         # ESLint check
 npm run fix           # Auto-fix lint issues
 npm run typecheck    # TypeScript type check (tsc --noEmit)
-npm test             # Jest (249 tests)
+npm test             # Jest (265 tests)
 npm run test:watch   # Jest in watch mode
 npm run build        # tsup, outputs CJS + ESM + types to dist/ (two entries: index.ts, audio/index.ts)
 npm run build:watch  # tsup in watch mode
@@ -80,6 +80,9 @@ src/
       IconButton.tsx              - Paper IconButton wrapper; plain-RN fallback
       SegmentedButtons.tsx        - Paper SegmentedButtons wrapper, wired on onValueChange; plain-RN fallback (single-select only - can't detect Paper's multi-select mode without Paper); hands Paper `SEGMENT_THEME` under the caller's own `theme`
       segmentTheme.ts             - SEGMENT_THEME ({ roundness: 3.8 }), SegmentedButtons' default theme; see "SegmentedButtons' smeared last segment on iOS" below
+      SettingsSection.tsx         - a headed group of settings (label drawn in capitals and read as written, caption, icon); see "Settings rows" below
+      SettingsToggle.tsx          - an on/off setting as a full-width row, one switch to a screen reader; see "Settings rows" below
+      settingsLook.tsx            - what those two draw with: Paper's Text, Icon and theme colors (WithSettingsLook, a component so `paper.useTheme` is only called where Paper was injected), or plain-RN stand-ins
       Switch.tsx                  - Paper Switch wrapper, wired on onValueChange; plain-RN fallback is RN's own Switch, unstyled
       TouchableRipple.tsx          - Paper TouchableRipple wrapper; plain-RN fallback Pressable with android_ripple
       fallbackStyles.ts            - fallbackColors + StyleSheet shared by every plain-RN fallback above (functional, not a Material Design reproduction)
@@ -112,6 +115,7 @@ src/
 - `withFeedback(Component, wiring?)`: HOC that wires feedback handlers onto an arbitrary component
 - Native wrappers: `Pressable`/`PressableProps`, `TouchableHighlight`/`TouchableHighlightProps`, `TouchableOpacity`/`TouchableOpacityProps`
 - Paper wrappers (render real Paper components when `paper` is injected, a plain-RN fallback otherwise): `AppbarAction`, `AppbarBackAction`, `Button`, `Card` (with `.Content`/`.Title`/`.Actions`/`.Cover`), `Checkbox`, `Chip`, `FAB`, `IconButton`, `SegmentedButtons`, `Switch`, `TouchableRipple`, each with a matching `*Props` type
+- Settings rows (composed, not wrapped): `SettingsToggle`, `SettingsSection`, each with a matching `*Props` type
 
 `src/audio/index.ts` (`@rific/feedback-press/audio` subpath):
 - `AudioPoolOptions` (`poolSize`, `enabled`, `configureAudioSession`), `useAudioPool(source, options?)`: pooled expo-audio playback hook that returns a single `PlayAudio` trigger, `(options?: PlayOptions) => void`
@@ -132,7 +136,7 @@ src/
 
 - Framework: Jest + ts-jest (via `@infinitetoken/jest-config/react-native`), jsdom environment
 - Mocks in `src/__mocks__/` for `react-native`, `react-native-paper`, `expo-haptics`, `expo-audio`
-- 249 tests across 19 suites in `src/__tests__/`
+- 265 tests across 20 suites in `src/__tests__/`
 - Coverage clears the fleet's 70%×4 default with real margin - measured 94.97/83.15/92.3/96.63% (statements/branches/functions/lines) as of 2026-08-30; no local `coverageThreshold` override
 
 ## `hitSlop` on icon buttons (2026-10-15)
@@ -180,6 +184,17 @@ Jay circled a smudge on the last segment of a picker in TiltTastic: its left bor
 - `@rific/auto-paper`'s `AppearancePicker` and `HarmonyPicker` carry the same value (its own `segmentTheme.ts`): neither package depends on the other.
 
 Tests: `components.test.tsx`'s `SegmentedButtons` block. README: "`SegmentedButtons` on iOS".
+
+## Settings rows (2026-12-30)
+
+`SettingsToggle` and `SettingsSection` (names and props confirmed by Jay, 2026-12-30) replace the copies the apps wrote by hand. The original look is `@tastic/hud`'s `BaseSettingsDialog` (`toggleButton`, `SettingIcon`, `sectionLabel`), which draws its own rows and never exported them, so the sizes here match it and should change with it.
+
+- **The row is the switch.** It has `role='switch'` and `aria-checked` (react-native-web ignores `accessibilityState`), and no `Switch` inside. They're set after the caller's props, so a caller can't break them. The caption is part of the accessibility label because an explicit label hides the text inside.
+- **They compose Paper instead of wrapping one component**, so `PaperModuleShape` gained `Text`, `Icon` and `useTheme`. Every app injects the whole module, so nothing changes for them; a hand-built `paper` object needs all three.
+- **The fallback row is the native `Pressable` wrapper**, since `TouchableRipple`'s own fallback forwards only its press handlers and drops `style`, `role` and `disabled`.
+- **`labelStyle`** is there for the games' lettering (hud's `useLettering().label`, AlphaTastic's `labelType`): this package can't read hud's context.
+
+Tests: `settings.test.tsx`. README: "Settings rows".
 
 ## Code Style
 

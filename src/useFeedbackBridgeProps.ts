@@ -16,8 +16,9 @@ export type FeedbackBridgeProps = Omit<FeedbackPressProviderProps, 'children' | 
 
 /**
  * Reshapes an app's own Redux-sourced haptic/sound state and callbacks into the exact prop object
- * `<FeedbackPressProvider>` expects, so a consuming app's "FeedbackBridge" component - every game
- * in the fleet defines one, reading `state.haptic`/`state.sound` from its own store and
+ * `<FeedbackPressProvider>` expects, so a consuming app's "FeedbackBridge" component - each app
+ * writes its own, since each keeps these settings in a different part of its store (the games on
+ * `@tastic/shell` share the shell's), usually reading `state.haptic`/`state.sound` and
  * dispatching `hapticActions.initialize`/`soundActions.initialize` on change - can hand its own
  * `useSelector`/`dispatch`/sound-source results straight to this hook instead of re-deriving the
  * same five-prop shape by hand in every app:

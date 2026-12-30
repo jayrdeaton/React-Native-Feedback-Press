@@ -1,5 +1,5 @@
 import { type ComponentType, createContext, type ReactNode, useContext } from 'react'
-import type { GestureResponderEvent, ImageSourcePropType } from 'react-native'
+import type { GestureResponderEvent, ImageSourcePropType, StyleProp, TextStyle } from 'react-native'
 
 import type { SoundConfig } from './SoundContext'
 
@@ -280,6 +280,13 @@ export type AppbarBackActionProps = {
   [prop: string]: unknown
 }
 
+// The parts SettingsToggle and SettingsSection compose, rather than wrap: Paper's Text and Icon, and the theme colors they use.
+export type PaperTextProps = { children?: ReactNode; style?: StyleProp<TextStyle>; variant: 'bodyLarge' | 'bodySmall' | 'labelMedium'; [prop: string]: unknown }
+
+export type PaperIconProps = { color?: string; size: number; source: unknown }
+
+export type PaperThemeColors = { onSurface: string; onSurfaceVariant: string; surfaceVariant: string; tertiary: string; tertiaryContainer: string }
+
 export type PaperModuleShape = {
   Appbar: {
     Action: ComponentType<AppbarActionProps>
@@ -295,6 +302,8 @@ export type PaperModuleShape = {
   Checkbox: ComponentType<CheckboxProps>
   Chip: ComponentType<ChipProps>
   FAB: ComponentType<FABProps>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Icon: ComponentType<any>
   IconButton: ComponentType<IconButtonProps>
   // Only `.Host` is actually used internally (FeedbackPressProvider wraps its own children in it -
   // see that file's comment for why), but the bare component is included too so this type matches
@@ -311,7 +320,10 @@ export type PaperModuleShape = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   SegmentedButtons: ComponentType<any>
   Switch: ComponentType<SwitchProps>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Text: ComponentType<any>
   TouchableRipple: ComponentType<TouchableRippleProps>
+  useTheme: () => { colors: PaperThemeColors }
 }
 
 // react-native-paper is no longer auto-detected via require() - Metro doesn't rewrite a

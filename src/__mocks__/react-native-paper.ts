@@ -19,6 +19,10 @@ export const FAB = jest.fn(stub)
 export const Checkbox = jest.fn(stub)
 export const Switch = jest.fn(stub)
 export const SegmentedButtons = jest.fn(stub)
+// Text renders its children so a test can read a row's words; the theme's colors are named after themselves.
+export const Text = jest.fn(passthrough)
+export const Icon = jest.fn(stub)
+export const useTheme = () => ({ colors: { onSurface: 'onSurface', onSurfaceVariant: 'onSurfaceVariant', surfaceVariant: 'surfaceVariant', tertiary: 'tertiary', tertiaryContainer: 'tertiaryContainer' } })
 export const Appbar = {
   BackAction: jest.fn(stub),
   Action: jest.fn(stub)

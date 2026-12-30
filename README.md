@@ -161,6 +161,47 @@ This package's `SegmentedButtons` passes Paper a default `theme` of `{ roundness
 
 Keep the regular `density`: the smaller ones make a segment too short for 19pt corners, and the line comes back.
 
+### Settings rows: `SettingsToggle` and `SettingsSection`
+
+An on/off setting as a full-width row, and a headed group to put rows in. They draw with Paper's `Text`, `Icon` and theme colors when `paper` is injected, and with plain-RN stand-ins otherwise.
+
+```tsx
+<SettingsSection label='Gameplay'>
+  <View style={{ gap: 4 }}>
+    <SettingsToggle label='Place Names' caption='City and country names on the map' icon={['label', 'label-off-outline']} value={placeNames} onValueChange={setPlaceNames} />
+    <SettingsToggle label='Reduce Motion' caption='On in device settings' icon='motion-pause-outline' value disabled onValueChange={setReduceMotion} />
+  </View>
+</SettingsSection>
+```
+
+**`SettingsToggle`** is one control: the whole row toggles, and a screen reader finds a single switch named by the label and the caption. There's no `Switch` drawn in it: the icon's badge fills with the theme's tertiary color while it's on. Feedback fires on `onPressIn`.
+
+| Prop | Type | Note |
+|---|---|---|
+| `label` | `string` | |
+| `value` | `boolean` | |
+| `onValueChange` | `(value: boolean) => void` | Called with the new value |
+| `icon` | icon, or `[on, off]` | An icon is a name or a render function, as Paper takes it. One icon is used for both states |
+| `caption` | `string` | Optional, one line under the label. It's read out too, so it can say why a row is disabled |
+| `disabled` | `boolean` | Looks the same, takes no press |
+| `style` | `ViewStyle` | Laid over the row's own |
+
+It also takes `hapticDisabled`, `soundDisabled` and `sound` ([per-instance overrides](#per-instance-overrides)), and passes anything else (`testID`, `accessibilityLabel`) to the row.
+
+The row reaches 12pt past its content on each side (`marginHorizontal: -12`, `paddingHorizontal: 12`), so the press highlight has room around the icon while the icon lines up with the section labels. Give the parent at least 12pt of side padding, inside the scroll view if there is one, or pass `style={{ marginHorizontal: 0 }}`.
+
+On the web, Enter toggles a focused row but Space doesn't: react-native-web only presses buttons with Space.
+
+**`SettingsSection`** stacks its children 12pt apart under a heading. Every prop is optional.
+
+| Prop | Type | Note |
+|---|---|---|
+| `label` | `string` | Write it in Title Case: it's drawn in capitals and read out as written, as a heading |
+| `caption` | `string` | A line under the label, about the whole section |
+| `icon` | icon | A small icon before the label |
+| `labelStyle` | `TextStyle` | Laid over the label's own type, for an app with its own lettering |
+| `style` | `ViewStyle` | Laid over the section's own |
+
 ### Native wrappers
 
 | Component | Fires on |
