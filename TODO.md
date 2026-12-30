@@ -17,6 +17,5 @@ From the 2026-12-24 review of the eleven released apps: this is the share of it 
 
 - **No ready-made `FeedbackBridge`.** The five copies were compared on 2026-12-24 and aren't alike: each reads a different part of its app's store, and Crumby's isn't a Redux selector at all. `useFeedbackBridgeProps` stays the shared part.
 - **The settings row and `SettingsSection` go here, beside the Paper wrappers.** Jay confirmed the names on 2026-12-30: `SettingsToggle` and `SettingsSection`.
-  - **Built 2026-12-30, not released:** both components, their tests and the README. Not seen in an app or on a device yet.
-  - **Left, Jay's step:** release it as a minor (new exports).
-  - **Left, after the release:** move the apps' copies over (AlphaTastic, CardTastic, Crumby, HexFleet, HowBig, FreeRide, ShiftingBorders, TiltTastic), then see whether `@tastic/hud`'s own rows should use them.
+  - **Released in 0.16.0 (2026-12-30):** both components, their tests and the README. Not seen in an app or on a device yet.
+  - **Left:** move the apps' copies over (AlphaTastic, CardTastic, Crumby, HexFleet, HowBig, FreeRide, ShiftingBorders, TiltTastic), then see whether `@tastic/hud`'s own rows should use them.
