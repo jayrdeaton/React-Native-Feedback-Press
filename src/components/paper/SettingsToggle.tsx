@@ -10,8 +10,8 @@ export type SettingsToggleProps = {
   disabled?: boolean
   // Opts this instance out of haptics while keeping its sound.
   hapticDisabled?: boolean
-  // One icon for both states, or [on, off].
-  icon: IconValue | [on: IconValue, off: IconValue]
+  // One icon for both states, or [on, off]. Always a pair when it's an array, so an image given as a list of sizes goes in one.
+  icon: Exclude<IconValue, unknown[]> | [on: IconValue, off: IconValue]
   label: string
   onValueChange: (value: boolean) => void
   // Overrides the provider's ambient `sound` config for just this instance.
@@ -30,7 +30,7 @@ const ROW_REACH = 12
 // is the control, so there's no Switch inside it: a screen reader finds one switch, not a button around another control.
 // `role` and `aria-checked` rather than accessibilityRole/accessibilityState, since react-native-web ignores the state.
 export const SettingsToggle = ({ caption, icon, label, onValueChange, style, value, ...rest }: SettingsToggleProps) => {
-  const [onIcon, offIcon] = typeof icon === 'string' || typeof icon === 'function' ? [icon, icon] : icon
+  const [onIcon, offIcon] = Array.isArray(icon) ? icon : [icon, icon]
   return (
     <WithSettingsLook>
       {({ colors, Icon, Text, Touchable }) => (

@@ -1,7 +1,10 @@
+import type { ComponentType } from 'react'
 import { Pressable as RNPressable, type PressableProps } from 'react-native'
 
-import { withFeedback } from '../../withFeedback'
+import { pressOnSpace } from '../../pressOnSpace'
+import { type FeedbackExtraProps, useFeedbackHandlers } from '../../useFeedbackHandlers'
 
 export type { PressableProps }
 
-export const Pressable = withFeedback<PressableProps>(RNPressable)
+// withFeedback(RNPressable), plus Space on the web (see pressOnSpace).
+export const Pressable: ComponentType<PressableProps & FeedbackExtraProps> = (props) => <RNPressable {...pressOnSpace(useFeedbackHandlers(props))} />

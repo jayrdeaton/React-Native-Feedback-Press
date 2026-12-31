@@ -1,6 +1,7 @@
 import { Pressable } from 'react-native'
 
 import { type TouchableRippleProps, useFeedbackPressPaper } from '../../PaperContext'
+import { pressOnSpace } from '../../pressOnSpace'
 import { useFeedbackHandlers } from '../../useFeedbackHandlers'
 import { fallbackColors } from './fallbackStyles'
 
@@ -8,7 +9,7 @@ export type { TouchableRippleProps }
 
 export const TouchableRipple = (props: TouchableRippleProps) => {
   const paper = useFeedbackPressPaper()
-  const { children, ...wired } = useFeedbackHandlers(props)
+  const { children, ...wired } = pressOnSpace(useFeedbackHandlers(props))
 
   if (paper) return <paper.TouchableRipple {...wired}>{children}</paper.TouchableRipple>
 
@@ -19,7 +20,7 @@ export const TouchableRipple = (props: TouchableRippleProps) => {
   // comment for why (useHoldToRepeat's onPressOut is what stops its repeat interval on release).
   return (
     <Pressable android_ripple={{ color: fallbackColors.tint }} delayLongPress={wired.delayLongPress} onLongPress={wired.onLongPress} onPress={wired.onPress} onPressIn={wired.onPressIn} onPressOut={wired.onPressOut}>
-      {children}
+      {typeof children === 'function' ? (state) => children({ focused: false, hovered: false, ...state }) : children}
     </Pressable>
   )
 }

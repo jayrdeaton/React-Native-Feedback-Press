@@ -14,7 +14,7 @@ Part of the `@rific` package ecosystem. Published at https://www.npmjs.com/packa
 npm run lint         # ESLint check
 npm run fix           # Auto-fix lint issues
 npm run typecheck    # TypeScript type check (tsc --noEmit)
-npm test             # Jest (265 tests)
+npm test             # Jest (314 tests)
 npm run test:watch   # Jest in watch mode
 npm run build        # tsup, outputs CJS + ESM + types to dist/ (two entries: index.ts, audio/index.ts)
 npm run build:watch  # tsup in watch mode
@@ -62,11 +62,12 @@ src/
   useMusicSettings.ts          - useContext(MusicSettingsContext) wrapper
   useVibration.ts              - low-level haptic primitives (selection/notification/short/medium/long/double/custom + force* variants that ignore the enabled toggle); iOS uses expo-haptics' selection/impact/notification; Android uses expo-haptics' performAndroidHapticsAsync (Android's own View haptic effects: selection and a light impact Clock_Tick, medium Virtual_Key, heavy Long_Press, a success Confirm and a warning or an error Reject on API 30+, Virtual_Key/Long_Press below it, picked from Platform.Version since expo-haptics rejects an effect the API level lacks; every call's promise is caught). Until 2026-11-16 Android ran the motor for a fixed time through RN's Vibration (30ms a selection, 120ms a notification), a dull buzz that blurred into one rumble when a card game fired a dozen a second (CardTastic's deals). Both platforms still use Vibration.vibrate for a duration over 400ms, and the web for everything
   useHoldToRepeat.ts           - useHoldToRepeat / useHoldToRepeatByKey: setInterval-based repeat-while-held hooks with stale-closure-safe refs (latestAction/latestPulse) and idempotent start/stop
+  pressOnSpace.ts              - on the web, Space presses a focused radio, checkbox or switch; used by Pressable, TouchableRipple and Checkbox (see "Space on the web" below)
   withFeedback.tsx             - HOC escape hatch: wraps any component with useFeedbackHandlers wiring, for components this package doesn't ship a wrapper for
   globals.d.ts                 - declares the `__DEV__` global (not pulled from @types/react-native since this package's tsconfig doesn't include react-native's own types)
   components/
     native/
-      Pressable.tsx             - withFeedback(RN Pressable)
+      Pressable.tsx             - RN Pressable through useFeedbackHandlers, as withFeedback does, and pressOnSpace
       TouchableHighlight.tsx    - withFeedback(RN TouchableHighlight)
       TouchableOpacity.tsx      - withFeedback(RN TouchableOpacity)
     paper/
@@ -74,7 +75,7 @@ src/
       AppbarBackAction.tsx      - Paper Appbar.BackAction wrapper, wired on onPress; plain-RN fallback "←" button
       Button.tsx                - Paper Button wrapper; plain-RN fallback Pressable+Text
       Card.tsx                  - Paper Card wrapper plus Card.Content/Title/Actions/Cover subcomponents; plain-RN fallback (only Pressable-wraps when actually interactive)
-      Checkbox.tsx               - Paper Checkbox wrapper, wired on onPress; plain-RN fallback checked/indeterminate box
+      Checkbox.tsx               - Paper Checkbox wrapper, wired on onPress, through pressOnSpace, and saying whether it's ticked on the web; plain-RN fallback checked/indeterminate box
       Chip.tsx                   - Paper Chip wrapper; plain-RN fallback
       FAB.tsx                    - Paper FAB wrapper, wired on onPress (Paper's FAB has no onPressIn); plain-RN fallback
       IconButton.tsx              - Paper IconButton wrapper; plain-RN fallback
@@ -84,7 +85,7 @@ src/
       SettingsToggle.tsx          - an on/off setting as a full-width row, one switch to a screen reader; see "Settings rows" below
       settingsLook.tsx            - what those two draw with: Paper's Text, Icon and theme colors (WithSettingsLook, a component so `paper.useTheme` is only called where Paper was injected), or plain-RN stand-ins
       Switch.tsx                  - Paper Switch wrapper, wired on onValueChange; plain-RN fallback is RN's own Switch, unstyled
-      TouchableRipple.tsx          - Paper TouchableRipple wrapper; plain-RN fallback Pressable with android_ripple
+      TouchableRipple.tsx          - Paper TouchableRipple wrapper, through pressOnSpace; plain-RN fallback Pressable with android_ripple
       fallbackStyles.ts            - fallbackColors + StyleSheet shared by every plain-RN fallback above (functional, not a Material Design reproduction)
       renderFallbackIcon.tsx        - renders Paper's `icon` prop shape (a name string or render function) without react-native-paper or an icon font installed
       renderWithHitSlop.tsx         - wraps Paper's IconButton (and Appbar.Action/BackAction) in an invisible Pressable that owns `hitSlop`, since Paper clips its own; see "hitSlop on icon buttons" below
@@ -136,7 +137,7 @@ src/
 
 - Framework: Jest + ts-jest (via `@infinitetoken/jest-config/react-native`), jsdom environment
 - Mocks in `src/__mocks__/` for `react-native`, `react-native-paper`, `expo-haptics`, `expo-audio`
-- 265 tests across 20 suites in `src/__tests__/`
+- 314 tests across 21 suites in `src/__tests__/`
 - Coverage clears the fleet's 70%×4 default with real margin - measured 94.97/83.15/92.3/96.63% (statements/branches/functions/lines) as of 2026-08-30; no local `coverageThreshold` override
 
 ## `hitSlop` on icon buttons (2026-10-15)
@@ -195,6 +196,23 @@ Tests: `components.test.tsx`'s `SegmentedButtons` block. README: "`SegmentedButt
 - **`labelStyle`** is there for the games' lettering (hud's `useLettering().label`, AlphaTastic's `labelType`): this package can't read hud's context.
 
 Tests: `settings.test.tsx`. README: "Settings rows".
+
+## Icons can be images (2026-12-31, for 0.16.2)
+
+`IconValue` was a name or a function only, so `icon={require('./x.png')}`, which Paper takes, was a type error, and so was handing these wrappers to auto-paper's `pressables`, whose slots have Paper's own types. It now matches Paper's `IconSource`, and the plain fallback draws an image as one (`renderFallbackIcon`). `SettingsToggle`'s array is still always its `[on, off]` pair. `FAB`'s `icon` is optional, as Paper's is (an extended one can be its label alone), `TouchableRipple` takes a function as its content, and `delayLongPress` can be null. `paperTypes.test.tsx` holds the copies in `PaperContext.ts` to Paper's own types (tsc checks it), so add a wrapper there when auto-paper's `Pressables` gets one.
+
+## Space on the web (2026-12-31, for 0.16.2)
+
+react-native-web's `PressResponder` (`isValidKeyPress`) takes Space only for a button, so on a radio, checkbox or switch only Return worked. Found when `@tastic/hud` and `@tastic/profile` gave their pickers' rows real roles.
+
+- **`pressOnSpace` hands the control a Return for each Space**, a real `keydown` and `keyup` on the element, instead of calling the handlers itself. So a Space press is a Return press all the way through: the selection's sound and haptic, `exclusive`, Paper's ripple, `pressed`, and nothing if focus moves before the key comes up.
+- **The role and the disabled state are read off the element**, which covers `role`, `accessibilityRole` and Paper disabling a control with no handler.
+- **A repeat is never a press**, so a Space held from the button that opened a menu doesn't pick the row that got focus.
+- **It stands aside if Space was already prevented**, by the caller's `onKeyDown` or by react-native-web if it ever adds this.
+- **`Pressable`, `TouchableRipple` and `Checkbox`.** Paper's Checkbox spreads the props it doesn't know onto its touchable, so `onKeyDown` gets through. So does `aria-checked`, which the wrapper adds on the web only: Paper sets just `accessibilityState`, and react-native-web drops it. Found in Rific-Starter, whose example checkbox never said it was ticked. The fallbacks without Paper have no role, so none of this reaches them. `TouchableOpacity` and `TouchableHighlight` can't be fixed this way: react-native-web drops their `onKeyDown`.
+- `@rific/auto-paper`'s `pressRadioOnSpace.ts` is the same fix for its `ColorPicker`, whose swatches aren't this package's. Change both together.
+
+Tests: `pressOnSpace.test.tsx`, the one suite that runs on the real react-native-web (a dev dependency for it), and on Paper's real Checkbox, since what's tested is what those do. README: "Space on the web".
 
 ## Code Style
 

@@ -1,5 +1,9 @@
 # TODO
 
+## The plain stand-ins drop a control's name (2026-12-31)
+
+Found while testing the shell. Without `paper`, `Button`, `IconButton`, `Chip`, `FAB`, `Checkbox`, `Switch`, `TouchableRipple` and the app bar's buttons pass on only their presses: `accessibilityLabel`, `accessibilityRole`, `accessibilityHint` and `testID` are lost, so an icon button has no name for a screen reader, and all but `Button` and a segment ignore `disabled`. Every one of Jay's apps passes `paper`, so none of them shows this. Passing those props on would settle it.
+
 ## React Native 0.88 strict types
 
 This package's own source passes them since 0.15.2 (2026-12-30). The fleet's state is in TSConfig's TODO.md.

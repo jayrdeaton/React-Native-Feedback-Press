@@ -10,9 +10,9 @@ export type { FABProps }
 // FAB does not expose onPressIn, so the haptic fires on onPress instead
 export const FAB = (props: FABProps) => {
   const paper = useFeedbackPressPaper()
-  const { icon, size, ...wired } = useFeedbackHandlers(props, { onLongPress: 'notification', onPress: 'selection' })
+  const wired = useFeedbackHandlers(props, { onLongPress: 'notification', onPress: 'selection' })
 
-  if (paper) return <paper.FAB {...wired} icon={icon} size={size} />
+  if (paper) return <paper.FAB {...wired} />
 
   // No `paper` injected: plain-RN fallback, not a Material Design reproduction. Consumers
   // who want the real look pass `paper` to <FeedbackPressProvider>. onPressOut/delayLongPress
@@ -21,8 +21,8 @@ export const FAB = (props: FABProps) => {
   // in fallback mode even after the real <paper.FAB> branch (which spreads {...wired} and so
   // forwards it fine) would have stopped it.
   return (
-    <Pressable onLongPress={wired.onLongPress} onPress={wired.onPress} onPressOut={wired.onPressOut} delayLongPress={wired.delayLongPress} style={[fallbackStyles.fab, size === 'small' && fallbackStyles.fabSmall]}>
-      {renderFallbackIcon(icon, '#ffffff', 24)}
+    <Pressable onLongPress={wired.onLongPress} onPress={wired.onPress} onPressOut={wired.onPressOut} delayLongPress={wired.delayLongPress} style={[fallbackStyles.fab, wired.size === 'small' && fallbackStyles.fabSmall]}>
+      {wired.icon != null && renderFallbackIcon(wired.icon, '#ffffff', 24)}
     </Pressable>
   )
 }

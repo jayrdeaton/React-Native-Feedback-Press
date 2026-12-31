@@ -128,7 +128,7 @@ All components are drop-in replacements with identical prop types to their origi
 | `AppbarBackAction` | `onPress` | Paper doesn't expose `onPressIn` |
 | `AppbarAction` | `onPress` | Paper doesn't expose `onPressIn` |
 | `FAB` | `onPress` | Paper doesn't expose `onPressIn` |
-| `Checkbox` | `onPress` | Paper doesn't expose `onPressIn` |
+| `Checkbox` | `onPress` | Paper doesn't expose `onPressIn`. Says whether it's ticked on the web too, see [below](#space-on-the-web) |
 | `Switch` | `onValueChange` | Value-driven, no `onPress`/`onPressIn` |
 | `SegmentedButtons` | `onValueChange` | Value-driven, no `onPress`/`onPressIn`. Ends rounded at 19pt, see [below](#segmentedbuttons-on-ios) |
 
@@ -181,7 +181,7 @@ An on/off setting as a full-width row, and a headed group to put rows in. They d
 | `label` | `string` | |
 | `value` | `boolean` | |
 | `onValueChange` | `(value: boolean) => void` | Called with the new value |
-| `icon` | icon, or `[on, off]` | An icon is a name or a render function, as Paper takes it. One icon is used for both states |
+| `icon` | icon, or `[on, off]` | An icon is a name, an image (`require('./x.png')`) or a render function, as Paper takes it. One icon is used for both states |
 | `caption` | `string` | Optional, one line under the label. It's read out too, so it can say why a row is disabled |
 | `disabled` | `boolean` | Looks the same, takes no press |
 | `style` | `ViewStyle` | Laid over the row's own |
@@ -190,7 +190,7 @@ It also takes `hapticDisabled`, `soundDisabled` and `sound` ([per-instance overr
 
 The row reaches 12pt past its content on each side (`marginHorizontal: -12`, `paddingHorizontal: 12`), so the press highlight has room around the icon while the icon lines up with the section labels. Give the parent at least 12pt of side padding, inside the scroll view if there is one, or pass `style={{ marginHorizontal: 0 }}`.
 
-On the web, Enter toggles a focused row but Space doesn't: react-native-web only presses buttons with Space.
+On the web, Space and Enter both toggle a focused row (see [Space on the web](#space-on-the-web)).
 
 **`SettingsSection`** stacks its children 12pt apart under a heading. Every prop is optional.
 
@@ -211,6 +211,18 @@ On the web, Enter toggles a focused row but Space doesn't: react-native-web only
 | `TouchableHighlight` | `onPressIn` |
 
 **Feedback timing:** `selection` fires on `onPressIn` (finger down) rather than `onPress` (finger up) to match native iOS feel. Long press fires `notification` on `onLongPress`. Elements with no `onPress` or `onLongPress` are treated as non-interactive and fire nothing.
+
+### Space on the web
+
+react-native-web presses a focused control with Enter whatever its role, but with Space only when it's a button, so a radio, checkbox or switch ignores the key browsers press them with. `Pressable` and `TouchableRipple` fix that (0.16.2+): with the role `radio`, `checkbox` or `switch` (`role` or `accessibilityRole`), Space is the same press Enter is, with one sound and haptic, and the page doesn't scroll. A disabled control does nothing. There's nothing to pass.
+
+`Checkbox` has the same fix, and on the web it also says whether it's ticked (`aria-checked`, `mixed` for `indeterminate`), which Paper's own doesn't there. Both need `paper`: the fallback has no role.
+
+```tsx
+<TouchableRipple accessibilityRole='radio' aria-checked={picked} onPress={pick}>
+```
+
+An `onKeyDown` of your own runs first, and calling `preventDefault()` on Space there turns this off for that press. Without `paper`, `TouchableRipple`'s fallback drops the role, so use `Pressable` there.
 
 ## `FeedbackPressProvider`
 
@@ -348,7 +360,7 @@ const {
 | `soundDisabled` | `boolean` | `false` | Suppresses just the sound, keeping the haptic. |
 | `sound` | `SoundConfig` | - | Overrides the provider's ambient `sound` config for just this hold-to-repeat loop, the same per-instance override every wrapper component's own `sound` prop already gives. |
 
-`useHoldToRepeatByKey` is the keyed sibling, for a set of independently-holdable targets that all funnel through one action (e.g. per-item "randomize" buttons rendered from a list) instead of a single fixed one - same shape, but `action` takes a `key`, and `onLongPress`/`onPressOut` are curried on it. Two different keys held at once keep entirely separate timers; releasing one never stops the other's.
+`useHoldToRepeatByKey` is the keyed sibling, for a set of independently-holdable targets that all funnel through one action (e.g. per-item "randomize" buttons rendered from a list) instead of a single fixed one - same shape, but `action` takes a `key`, and `onLongPress`/`onPressOut` are curried on it. Two different keys held at once keep entirely separate timers; releasing one never stops the other's. (React Native gives the touch to one button at a time, so with plain buttons like the one below, a second finger on another key isn't counted while the first is held.)
 
 ```tsx
 const hold = useHoldToRepeatByKey(randomizeGroup, 1000)

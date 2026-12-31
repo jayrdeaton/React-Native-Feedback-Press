@@ -11,7 +11,9 @@ import type { SoundConfig } from './SoundContext'
 // or auto-detected dependency, and every wrapper renders a working plain-RN fallback when
 // it's omitted rather than throwing.
 
-export type IconValue = string | ((props: { color: string; size: number }) => ReactNode)
+// What Paper takes as an icon: a name, an image (`require('./x.png')` or `{ uri }`), an image or name with the direction it
+// flips in, or a function that draws one.
+export type IconValue = string | ImageSourcePropType | { source: string | ImageSourcePropType; direction: 'auto' | 'ltr' | 'rtl' } | ((props: { color: string; size: number }) => ReactNode)
 
 export type ButtonProps = {
   children: ReactNode
@@ -45,7 +47,7 @@ export type IconButtonProps = {
   // Both released-early opt-outs of a still-running onLongPress: onPressOut on release, or
   // delayLongPress to tune how long a press must hold before onLongPress fires at all (see
   // useHoldToRepeat, which wires both of these directly).
-  delayLongPress?: number
+  delayLongPress?: number | null
   onLongPress?: (e: GestureResponderEvent) => void
   onPress?: (e: GestureResponderEvent) => void
   onPressIn?: (e: GestureResponderEvent) => void
@@ -67,11 +69,12 @@ export type IconButtonProps = {
 }
 
 export type TouchableRippleProps = {
-  children: ReactNode
+  // Paper hands a function `hovered` and `focused` too, which only the web sets.
+  children: ReactNode | ((state: { focused: boolean; hovered: boolean; pressed: boolean }) => ReactNode)
   // Both released-early opt-outs of a still-running onLongPress: onPressOut on release, or
   // delayLongPress to tune how long a press must hold before onLongPress fires at all (see
   // useHoldToRepeat, which wires both of these directly).
-  delayLongPress?: number
+  delayLongPress?: number | null
   onLongPress?: (e: GestureResponderEvent) => void
   onPress?: (e: GestureResponderEvent) => void
   onPressIn?: (e: GestureResponderEvent) => void
@@ -165,8 +168,8 @@ export type ChipProps = {
   [prop: string]: unknown
 }
 
-export type FABProps = {
-  icon: IconValue
+// An icon, a label or both, as Paper has it: an extended FAB can be its label alone.
+export type FABProps = ({ icon: IconValue; label?: string } | { icon?: IconValue; label: string }) & {
   mode?: 'elevated' | 'flat'
   // Both released-early opt-outs of a still-running onLongPress: onPressOut on release, or
   // delayLongPress to tune how long a press must hold before onLongPress fires at all (see

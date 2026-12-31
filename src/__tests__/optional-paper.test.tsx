@@ -136,6 +136,15 @@ describe('Card', () => {
 })
 
 describe('IconButton', () => {
+  it.each([
+    ['a bundled image', 7, 7],
+    ['a remote image', { uri: 'https://example.com/star.png' }, { uri: 'https://example.com/star.png' }],
+    ['an image with a direction', { source: 7, direction: 'auto' as const }, 7]
+  ])('draws %s as an image without paper injected', (_name, icon, source) => {
+    render(<IconButton icon={icon} onPress={jest.fn()} />, { wrapper: withoutPaper })
+    expect(lastProps(MockImage).source).toEqual(source)
+  })
+
   it('renders a fallback glyph derived from the icon prop without paper injected', () => {
     const { container } = render(<IconButton icon='star' onPress={jest.fn()} />, { wrapper: withoutPaper })
     expect(MockPressable).toHaveBeenCalled()

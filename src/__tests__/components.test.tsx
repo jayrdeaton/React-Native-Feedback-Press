@@ -186,6 +186,12 @@ describe('FAB', () => {
 })
 
 describe('Checkbox', () => {
+  it('leaves the ticked state to Paper on native', () => {
+    render(<Checkbox status='indeterminate' onPress={jest.fn()} />, { wrapper: enabled })
+    expect(lastProps(MockCheckbox)).toMatchObject({ status: 'indeterminate' })
+    expect(lastProps(MockCheckbox)).not.toHaveProperty('aria-checked')
+  })
+
   it('fires selection on onPress (no onPressIn exposed by Paper)', () => {
     const onPress = jest.fn()
     render(<Checkbox status='unchecked' onPress={onPress} />, { wrapper: enabled })
