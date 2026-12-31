@@ -1,6 +1,6 @@
 {
   "name": "@rific/feedback-press",
-  "version": "0.16.1",
+  "version": "0.16.2",
   "description": "Haptic and sound feedback for React Native Paper and built-in pressables, with settings rows, and sound effects, loops and music in ./audio",
   "keywords": [
     "react-native",
