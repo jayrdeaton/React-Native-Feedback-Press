@@ -1,9 +1,5 @@
 # TODO
 
-## Say what this package is, in the README and on npm (Jay, 2026-12-30: yes)
-
-From the 2026-12-30 audit of the `@rific` and `@tastic` packages. The description covers the pressables only. Suggested: "Haptic and sound feedback for React Native Paper and built-in pressables, with settings rows, and sound effects, loops and music in ./audio". Goes out with the next release.
-
 ## React Native 0.88 strict types
 
 This package's own source passes them since 0.15.2 (2026-12-30). The fleet's state is in TSConfig's TODO.md.

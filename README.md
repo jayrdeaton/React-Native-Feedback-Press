@@ -1,6 +1,6 @@
 # @rific/feedback-press
 
-Haptic and sound feedback wrappers for React Native Paper and built-in pressable components. Drop-in replacements that fire `selection` haptics (and, optionally, an app-supplied sound) on touch-down and `notification` feedback on long press, with a single provider to toggle them globally.
+Haptic and sound feedback for React Native Paper and built-in pressables, with settings rows, and sound effects, loops and music in `@rific/feedback-press/audio`. The pressables are drop-in replacements that fire `selection` haptics (and, optionally, an app-supplied sound) on touch-down and `notification` feedback on long press, with a single provider to toggle them globally.
 
 **[Live demo](https://rific.jaydeaton.com/demos/feedback-press)**: Sound plays on the web, but haptics and hit slop do nothing there, so the full behavior needs iOS or Android.
 
