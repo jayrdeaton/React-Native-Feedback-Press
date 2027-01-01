@@ -79,7 +79,7 @@ src/
       Chip.tsx                   - Paper Chip wrapper; plain-RN fallback
       FAB.tsx                    - Paper FAB wrapper, wired on onPress (Paper's FAB has no onPressIn); plain-RN fallback
       IconButton.tsx              - Paper IconButton wrapper; plain-RN fallback
-      SegmentedButtons.tsx        - Paper SegmentedButtons wrapper, wired on onValueChange; plain-RN fallback (single-select only - can't detect Paper's multi-select mode without Paper); hands Paper `SEGMENT_THEME` under the caller's own `theme`
+      SegmentedButtons.tsx        - Paper SegmentedButtons wrapper, wired on onValueChange; plain-RN fallback (single-select only - can't detect Paper's multi-select mode without Paper); hands Paper `SEGMENT_THEME` under the caller's own `theme`; on the web says which segment is picked (`aria-pressed`, written on the elements, since Paper takes no props for them)
       segmentTheme.ts             - SEGMENT_THEME ({ roundness: 3.8 }), SegmentedButtons' default theme; see "SegmentedButtons' smeared last segment on iOS" below
       SettingsSection.tsx         - a headed group of settings (label drawn in capitals and read as written, caption, icon); see "Settings rows" below
       SettingsToggle.tsx          - an on/off setting as a full-width row, one switch to a screen reader; see "Settings rows" below

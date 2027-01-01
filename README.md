@@ -130,7 +130,7 @@ All components are drop-in replacements with identical prop types to their origi
 | `FAB` | `onPress` | Paper doesn't expose `onPressIn` |
 | `Checkbox` | `onPress` | Paper doesn't expose `onPressIn`. Says whether it's ticked on the web too, see [below](#space-on-the-web) |
 | `Switch` | `onValueChange` | Value-driven, no `onPress`/`onPressIn` |
-| `SegmentedButtons` | `onValueChange` | Value-driven, no `onPress`/`onPressIn`. Ends rounded at 19pt, see [below](#segmentedbuttons-on-ios) |
+| `SegmentedButtons` | `onValueChange` | Value-driven, no `onPress`/`onPressIn`. On the web it also says which segment is picked (`aria-pressed`), which Paper's own doesn't. Ends rounded at 19pt, see [below](#segmentedbuttons-on-ios) |
 
 `Card` re-exports its subcomponents: `Card.Content`, `Card.Title`, `Card.Actions`, `Card.Cover`.
 

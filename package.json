@@ -68,7 +68,7 @@
   },
   "prettier": "@infinitetoken/eslint-config/prettier",
   "devDependencies": {
-    "@infinitetoken/eslint-config": "^0.4.0",
+    "@infinitetoken/eslint-config": "^0.4.1",
     "@infinitetoken/jest-config": "^0.5.3",
     "@infinitetoken/tsconfig": "^0.7.0",
     "@reduxjs/toolkit": "^2.17.0",
